@@ -1,0 +1,14 @@
+openapi: 3.0.0
+info:
+  title: AENZBI ERP API
+  version: 1.0.0
+paths:
+  /api/hotel/rooms:
+    get:
+      summary: List rooms
+  /api/pos/menu:
+    get:
+      summary: Menu items
+  /api/erp/inventory:
+    get:
+      summary: Inventory list
