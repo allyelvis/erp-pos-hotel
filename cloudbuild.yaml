@@ -1,0 +1,23 @@
+# This file is used by Google Cloud Build to build and push a Docker image
+# to Google Cloud Artifact Registry.
+
+steps:
+  # 1. Build the Docker image
+  # This step builds the Docker image using the Dockerfile in the current directory.
+  # The image is tagged with the Artifact Registry path, including the project ID,
+  # repository name, image name, and the short commit SHA.
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/erp-pos-hotel/${_SERVICE_NAME}:${SHORT_SHA}'
+      - '.'
+
+# 2. Push the Docker image to Artifact Registry
+# The `images` section specifies which images built during the process should be
+# pushed to a registry. Cloud Build will automatically push the image tagged above.
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/erp-pos-hotel/${_SERVICE_NAME}:${SHORT_SHA}'
+
+substitutions:
+  _SERVICE_NAME: admin-dashboard
