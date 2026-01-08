@@ -1,36 +1,30 @@
-# --- Build Stage ---
-FROM golang:1.23-alpine AS builder
+# Use the official Golang image to create a build artifact.
+# This is known as a multi-stage build.
+FROM golang:1.21-alpine AS builder
 
-# Set necessary environment variables
-ENV CGO_ENABLED=0
-
-# Set the working directory
+# Set the Current Working Directory inside the container
 WORKDIR /app
 
-# Copy go.mod and go.sum to leverage Docker layer caching
+# We copy the Go module files first to leverage Docker's layer caching.
+# This means Docker will only re-download dependencies if go.mod or go.sum has changed.
 COPY go.mod go.sum ./
 RUN go mod download
 
-# Copy the rest of the source code
+# Copy the source code into the container
 COPY . .
 
-# Build the application, creating a static binary
-RUN go build -ldflags="-w -s" -o api ./cmd/api
+# Build the Go app
+# CGO_ENABLED=0 is important for a static build
+RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o /server ./cmd/api
 
-# --- Final Stage ---
+# Start a new, much smaller image
 FROM alpine:latest
 
-# Create a non-root user for security
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
-
-# Copy the compiled binary from the builder stage
-COPY --from=builder /app/api /app/api
+# Copy the built binary from the "builder" stage
+COPY --from=builder /server /server
 
 # Expose port 8080 to the outside world
 EXPOSE 8080
 
-# Set the user to the non-root user
-USER appuser
-
-# Run the binary
-CMD ["./api"]
+# Command to run the executable
+CMD ["/server"]
